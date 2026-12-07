@@ -161,6 +161,7 @@ export type PrismaLineupCreateInput = {
   start_min?: number;
   end_min?: number | null;
   position: string;
+  shirt_number?: number | null;
   created_by_user_id: string;
 };
 
@@ -168,6 +169,7 @@ export type PrismaLineupUpdateInput = {
   start_min?: number;
   end_min?: number | null;
   position?: string;
+  shirt_number?: number | null;
 };
 
 // Award input types

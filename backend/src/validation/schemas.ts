@@ -321,6 +321,11 @@ export const lineupCreateSchema = z.object({
     .min(0, 'Pitch Y coordinate must be between 0 and 100')
     .max(100, 'Pitch Y coordinate must be between 0 and 100')
     .optional(),
+  shirtNumber: z.number()
+    .int('Shirt number must be a whole number')
+    .min(0, 'Shirt number cannot be negative')
+    .max(99, 'Shirt number must be 99 or less')
+    .optional(),
   substitutionReason: z.string()
     .max(100, 'Substitution reason must be less than 100 characters')
     .optional()
@@ -336,6 +341,11 @@ export const lineupUpdateSchema = z.object({
   pitchY: z.number()
     .min(0, 'Pitch Y coordinate must be between 0 and 100')
     .max(100, 'Pitch Y coordinate must be between 0 and 100')
+    .optional(),
+  shirtNumber: z.number()
+    .int('Shirt number must be a whole number')
+    .min(0, 'Shirt number cannot be negative')
+    .max(99, 'Shirt number must be 99 or less')
     .optional(),
   substitutionReason: z.string()
     .max(100, 'Substitution reason must be less than 100 characters')

@@ -283,4 +283,43 @@ describe('Enhanced Lineup Validation Schemas', () => {
       }
     });
   });
+
+  describe('shirt number', () => {
+    const base = {
+      matchId: '123e4567-e89b-12d3-a456-426614174000',
+      playerId: '123e4567-e89b-12d3-a456-426614174001',
+      startMinute: 0,
+      position: 'GK'
+    };
+
+    it('accepts a shirt number on create and keeps it', () => {
+      const result = lineupCreateSchema.safeParse({ ...base, shirtNumber: 1 });
+      expect(result.success).toBe(true);
+      if (result.success) expect(result.data.shirtNumber).toBe(1);
+    });
+
+    it('treats shirt number as optional', () => {
+      const result = lineupCreateSchema.safeParse(base);
+      expect(result.success).toBe(true);
+      if (result.success) expect(result.data.shirtNumber).toBeUndefined();
+    });
+
+    it('accepts 0 and 99 at the boundaries', () => {
+      expect(lineupCreateSchema.safeParse({ ...base, shirtNumber: 0 }).success).toBe(true);
+      expect(lineupCreateSchema.safeParse({ ...base, shirtNumber: 99 }).success).toBe(true);
+    });
+
+    it('rejects negative, above 99 and fractional shirt numbers', () => {
+      for (const shirtNumber of [-1, 100, 7.5]) {
+        expect(lineupCreateSchema.safeParse({ ...base, shirtNumber }).success).toBe(false);
+        expect(lineupUpdateSchema.safeParse({ shirtNumber }).success).toBe(false);
+      }
+    });
+
+    it('accepts a shirt number change on update', () => {
+      const result = lineupUpdateSchema.safeParse({ shirtNumber: 8 });
+      expect(result.success).toBe(true);
+      if (result.success) expect(result.data.shirtNumber).toBe(8);
+    });
+  });
 });
