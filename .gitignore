@@ -56,8 +56,7 @@ backend/.vite/
 *.sqlite3
 *.db
 
-# Prisma (database migrations can contain sensitive data)
-backend/prisma/migrations/
+# Prisma migrations are committed: they are the schema history (prisma migrate deploy).
 backend/prisma/dev.db*
 
 # Logs
