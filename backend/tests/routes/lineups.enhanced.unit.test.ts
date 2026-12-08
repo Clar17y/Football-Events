@@ -171,7 +171,8 @@ describe('Enhanced Lineup Routes Unit Tests', () => {
         30,
         'test-user-id',
         'USER',
-        'Tactical change'
+        'Tactical change',
+        undefined
       );
       expect(response.body).toEqual(mockSubstitutionResult);
     });
@@ -205,6 +206,7 @@ describe('Enhanced Lineup Routes Unit Tests', () => {
         30,
         'test-user-id',
         'USER',
+        undefined,
         undefined
       );
     });

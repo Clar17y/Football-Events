@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { lineupCreateSchema, lineupUpdateSchema } from '../../src/validation/schemas';
+import { lineupCreateSchema, lineupUpdateSchema, lineupSubstitutionSchema } from '../../src/validation/schemas';
 
 describe('Enhanced Lineup Validation Schemas', () => {
   describe('lineupCreateSchema with positioning data', () => {
@@ -314,6 +314,25 @@ describe('Enhanced Lineup Validation Schemas', () => {
         expect(lineupCreateSchema.safeParse({ ...base, shirtNumber }).success).toBe(false);
         expect(lineupUpdateSchema.safeParse({ shirtNumber }).success).toBe(false);
       }
+    });
+
+    it('accepts null on update to clear a wrong number, but not on create', () => {
+      const cleared = lineupUpdateSchema.safeParse({ shirtNumber: null });
+      expect(cleared.success).toBe(true);
+      if (cleared.success) expect(cleared.data.shirtNumber).toBeNull();
+      expect(lineupCreateSchema.safeParse({ ...base, shirtNumber: null }).success).toBe(false);
+    });
+
+    it('validates the shirt number on substitutions', () => {
+      const sub = {
+        playerOffId: '123e4567-e89b-12d3-a456-426614174001',
+        playerOnId: '123e4567-e89b-12d3-a456-426614174002',
+        position: 'GK',
+        currentTime: 25
+      };
+      expect(lineupSubstitutionSchema.safeParse({ ...sub, shirtNumber: 1 }).success).toBe(true);
+      expect(lineupSubstitutionSchema.safeParse(sub).success).toBe(true);
+      expect(lineupSubstitutionSchema.safeParse({ ...sub, shirtNumber: 100 }).success).toBe(false);
     });
 
     it('accepts a shirt number change on update', () => {

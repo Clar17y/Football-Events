@@ -890,6 +890,9 @@ async function syncLineups(authUserId: string, session: SyncSession): Promise<Sy
         await client.put(`/lineups/by-key/${lineup.matchId}/${lineup.playerId}/${lineup.startMinute}`, {
           endMinute: lineup.endMinute,
           position: lineup.position,
+          // Only send a number the app set or cleared, so numbers recorded server-side
+          // (for example by video analysis) are not overwritten.
+          ...(lineup.shirtNumber !== undefined ? { shirtNumber: lineup.shirtNumber } : {}),
         });
 
         await acknowledgeSnapshot(db.lineup, lineup.id, lineup, session);

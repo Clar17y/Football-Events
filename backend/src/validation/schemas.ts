@@ -297,6 +297,12 @@ export const matchAwardCreateSchema = matchAwardCreateBaseSchema
 export const matchAwardUpdateSchema = matchAwardCreateBaseSchema.partial();
 
 // Lineup validation schemas
+// Shirt worn for one lineup stint; shirts can change between matches.
+const shirtNumberSchema = z.number()
+  .int('Shirt number must be a whole number')
+  .min(0, 'Shirt number cannot be negative')
+  .max(99, 'Shirt number must be 99 or less');
+
 export const lineupCreateSchema = z.object({
   /** Optional client-generated UUID for local-first sync */
   id: z.string().uuid('Lineup ID must be a valid UUID').optional(),
@@ -321,11 +327,7 @@ export const lineupCreateSchema = z.object({
     .min(0, 'Pitch Y coordinate must be between 0 and 100')
     .max(100, 'Pitch Y coordinate must be between 0 and 100')
     .optional(),
-  shirtNumber: z.number()
-    .int('Shirt number must be a whole number')
-    .min(0, 'Shirt number cannot be negative')
-    .max(99, 'Shirt number must be 99 or less')
-    .optional(),
+  shirtNumber: shirtNumberSchema.optional(),
   substitutionReason: z.string()
     .max(100, 'Substitution reason must be less than 100 characters')
     .optional()
@@ -342,11 +344,7 @@ export const lineupUpdateSchema = z.object({
     .min(0, 'Pitch Y coordinate must be between 0 and 100')
     .max(100, 'Pitch Y coordinate must be between 0 and 100')
     .optional(),
-  shirtNumber: z.number()
-    .int('Shirt number must be a whole number')
-    .min(0, 'Shirt number cannot be negative')
-    .max(99, 'Shirt number must be 99 or less')
-    .optional(),
+  shirtNumber: shirtNumberSchema.nullable().optional(),
   substitutionReason: z.string()
     .max(100, 'Substitution reason must be less than 100 characters')
     .optional()
@@ -460,7 +458,8 @@ export const lineupSubstitutionSchema = z.object({
   playerOnId: z.string().uuid('playerOnId must be a valid UUID'),
   position: z.string().min(1).max(10).trim(),
   currentTime: z.number().min(0),
-  substitutionReason: z.string().max(100, 'Substitution reason must be less than 100 characters').optional()
+  substitutionReason: z.string().max(100, 'Substitution reason must be less than 100 characters').optional(),
+  shirtNumber: shirtNumberSchema.optional()
 });
 
 // Player Teams validation schemas

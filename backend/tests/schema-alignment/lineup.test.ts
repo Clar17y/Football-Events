@@ -226,8 +226,21 @@ describe('Lineup Entity Schema Alignment', () => {
         start_min: 0,
         end_min: 90,
         position: testPositionCode,
+        shirt_number: null,
         created_by_user_id: testUserId
       });
+    });
+
+    it('should carry the shirt number worn in the stint', () => {
+      const prismaInput = transformLineupCreateRequest({
+        matchId: testMatchId,
+        playerId: testPlayerId,
+        startMinute: 0,
+        position: testPositionCode,
+        shirtNumber: 1
+      }, testUserId);
+
+      expect(prismaInput.shirt_number).toBe(1);
     });
 
     it('should handle optional startMinute with default', () => {

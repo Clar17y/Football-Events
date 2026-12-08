@@ -43,6 +43,7 @@ export interface SubstitutionRequest {
   position: string;
   currentTime: number;
   substitutionReason?: string;
+  shirtNumber?: number;
 }
 
 /**
@@ -133,6 +134,7 @@ export const lineupsApi = {
       startMinute: startMin,
       endMinute: lineup.endMinute,
       position: lineup.position,
+      shirtNumber: lineup.shirtNumber,
     });
 
     try { window.dispatchEvent(new CustomEvent('data:changed')); } catch { }
@@ -150,6 +152,7 @@ export const lineupsApi = {
       startMinute: data.startMinute,
       endMinute: data.endMinute,
       position: data.position,
+      shirtNumber: data.shirtNumber,
     });
 
     const updatedLineup = await db.lineup.get(id);
@@ -188,6 +191,7 @@ export const lineupsApi = {
         startMinute: data.startMinute,
         endMinute: data.endMinute,
         position: data.position,
+        shirtNumber: data.shirtNumber,
       });
       const updated = await db.lineup.get(existingLineup.id);
       if (!updated) throw new Error('Lineup not found after update');
@@ -201,6 +205,7 @@ export const lineupsApi = {
         startMinute,
         endMinute: data.endMinute,
         position: data.position || 'SUB',
+        shirtNumber: data.shirtNumber ?? undefined,
       });
       try { window.dispatchEvent(new CustomEvent('data:changed')); } catch { }
       return dbToLineup(newLineup);
@@ -271,6 +276,7 @@ export const lineupsApi = {
             startMinute: startMin,
             endMinute: createReq.endMinute,
             position: createReq.position,
+            shirtNumber: createReq.shirtNumber,
             createdAt: new Date(now).toISOString(),
             updatedAt: new Date(now).toISOString(),
             createdByUserId: userId,
@@ -305,6 +311,7 @@ export const lineupsApi = {
           if (updateOp.data.startMinute !== undefined) updates.startMinute = updateOp.data.startMinute;
           if (updateOp.data.endMinute !== undefined) updates.endMinute = updateOp.data.endMinute;
           if (updateOp.data.position !== undefined) updates.position = updateOp.data.position;
+          if (updateOp.data.shirtNumber !== undefined) updates.shirtNumber = updateOp.data.shirtNumber;
 
           await db.lineup.update(updateOp.id, updates);
 
@@ -407,7 +414,20 @@ export const lineupsApi = {
       throw new Error(`Failed to update lineup for player off ${substitution.playerOffId}`);
     }
 
-    // Create lineup entry for player coming on
+    // Create lineup entry for player coming on. Without an explicit shirt number,
+    // reuse the one from the player's latest earlier stint in this match (mirrors the server).
+    let playerOnShirtNumber = substitution.shirtNumber;
+    if (playerOnShirtNumber === undefined) {
+      const earlierStints = await db.lineup
+        .where('matchId')
+        .equals(matchId)
+        .filter(l => l.playerId === substitution.playerOnId && !l.isDeleted
+          && l.startMinute <= currentTime && typeof l.shirtNumber === 'number')
+        .toArray();
+      earlierStints.sort((a, b) => b.startMinute - a.startMinute);
+      playerOnShirtNumber = earlierStints[0]?.shirtNumber ?? undefined;
+    }
+
     const playerOnId = generateLineupId(matchId, substitution.playerOnId, currentTime);
     const playerOnLineup: DbLineup = {
       id: playerOnId,
@@ -416,6 +436,7 @@ export const lineupsApi = {
       startMinute: currentTime,
       endMinute: undefined,
       position: substitution.position,
+      shirtNumber: playerOnShirtNumber,
       createdAt: new Date(now).toISOString(),
       updatedAt: new Date(now).toISOString(),
       createdByUserId: userId,

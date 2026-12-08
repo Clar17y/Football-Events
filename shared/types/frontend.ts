@@ -300,7 +300,7 @@ export interface LineupUpdateRequest {
   startMinute?: number;
   endMinute?: number;
   position?: string;
-  shirtNumber?: number;
+  shirtNumber?: number | null;   // null clears a wrongly recorded number
 }
 
 // Award interfaces
