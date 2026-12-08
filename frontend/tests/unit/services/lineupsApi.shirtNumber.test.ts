@@ -28,6 +28,12 @@ describe('lineupsApi shirt numbers (local-first)', () => {
     expect((await db.lineup.get(created.id))?.shirtNumber).toBeNull();
   });
 
+  it('keeps an explicit clear when updateByKey creates the local record', async () => {
+    const result = await lineupsApi.updateByKey('match-1', 'not-cached', 0, { position: 'CM', shirtNumber: null });
+    expect(result.shirtNumber).toBeUndefined();
+    expect((await db.lineup.get(result.id))?.shirtNumber).toBeNull();
+  });
+
   it("reuses the incoming player's earlier shirt number on substitution", async () => {
     await lineupsApi.create({ matchId: 'match-1', playerId: 'striker', startMinute: 0, endMinute: 10, position: 'ST', shirtNumber: 9 });
     await lineupsApi.create({ matchId: 'match-1', playerId: 'winger', startMinute: 0, position: 'LW', shirtNumber: 7 });

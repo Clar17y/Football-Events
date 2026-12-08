@@ -205,7 +205,7 @@ export const lineupsApi = {
         startMinute,
         endMinute: data.endMinute,
         position: data.position || 'SUB',
-        shirtNumber: data.shirtNumber ?? undefined,
+        shirtNumber: data.shirtNumber,
       });
       try { window.dispatchEvent(new CustomEvent('data:changed')); } catch { }
       return dbToLineup(newLineup);

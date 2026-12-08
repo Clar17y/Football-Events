@@ -691,7 +691,8 @@ export const lineupsDataLayer = {
         startMinute: number;
         endMinute?: number;
         position: string;
-        shirtNumber?: number;
+        /** null records an explicit clear so sync sends it to the server */
+        shirtNumber?: number | null;
     }): Promise<DbLineup> {
         const id = `${data.matchId}-${data.playerId}-${data.startMinute}`;
 
