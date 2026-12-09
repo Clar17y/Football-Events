@@ -22,6 +22,7 @@ export function dbToLineup(l: DbLineup): Lineup {
     startMinute: l.startMinute,
     endMinute: nullToUndefined(l.endMinute),
     position: l.position,
+    shirtNumber: nullToUndefined(l.shirtNumber),
     createdAt: l.createdAt,
     updatedAt: l.updatedAt,
     createdByUserId: l.createdByUserId,
@@ -47,6 +48,7 @@ export interface LineupWriteInput {
   startMinute: number;
   endMinute?: number;
   position: string;
+  shirtNumber?: number;
 }
 
 /**
@@ -59,6 +61,7 @@ export function lineupWriteToDb(data: LineupWriteInput): Partial<DbLineup> {
     startMinute: data.startMinute,
     endMinute: data.endMinute,
     position: data.position,
+    shirtNumber: data.shirtNumber,
   };
 }
 
@@ -84,6 +87,7 @@ export interface ServerLineupResponse {
   startMinute: number;
   endMinute?: number;
   position: string;
+  shirtNumber?: number;
   createdAt?: string;
   updatedAt?: string;
   createdByUserId?: string;
@@ -105,6 +109,7 @@ export function serverLineupToDb(l: ServerLineupResponse): DbLineup {
     startMinute: l.startMinute,
     endMinute: l.endMinute,
     position: l.position,
+    shirtNumber: l.shirtNumber,
     createdAt: l.createdAt ?? now,
     updatedAt: l.updatedAt ?? now,
     createdByUserId: l.createdByUserId ?? 'server',

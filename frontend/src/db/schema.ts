@@ -138,7 +138,8 @@ export type DbSeason = Season & SyncableRecord & {
  * IndexedDB Lineup type - extends shared Lineup with sync metadata
  * Note: Uses ISO strings for dates (aligned with shared types)
  */
-export type DbLineup = Lineup & SyncableRecord;
+/** null = number cleared locally and not yet synced; undefined = never set */
+export type DbLineup = Omit<Lineup, 'shirtNumber'> & SyncableRecord & { shirtNumber?: number | null };
 
 /**
  * IndexedDB PlayerTeam type - extends shared PlayerTeam with sync metadata

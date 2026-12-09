@@ -308,7 +308,7 @@ router.get('/match/:matchId/active-at/:timeMinutes', authenticateToken, validate
 
 // POST /api/v1/lineups/match/:matchId/substitute - Make a substitution
 router.post('/match/:matchId/substitute', authenticateToken, validateUUID('matchId'), validateRequest(lineupSubstitutionSchema), asyncHandler(async (req, res) => {
-  const { playerOffId, playerOnId, position, currentTime, substitutionReason } = req.body;
+  const { playerOffId, playerOnId, position, currentTime, substitutionReason, shirtNumber } = req.body;
 
   try {
     const substitutionResult = await lineupService.makeSubstitution(
@@ -319,7 +319,8 @@ router.post('/match/:matchId/substitute', authenticateToken, validateUUID('match
       currentTime,
       req.user!.id,
       req.user!.role,
-      substitutionReason
+      substitutionReason,
+      shirtNumber
     );
 
     return res.status(201).json(substitutionResult);

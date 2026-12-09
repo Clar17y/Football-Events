@@ -790,7 +790,8 @@ export class LineupService {
     currentTime: number, 
     userId: string, 
     userRole: string,
-    substitutionReason?: string
+    substitutionReason?: string,
+    shirtNumber?: number
   ): Promise<SubstitutionResult> {
     return withPrismaErrorHandling(async () => {
       // First check if user has access to the match
@@ -909,7 +910,24 @@ export class LineupService {
           }
         });
 
-        // 3. Create new lineup record for the player coming on
+        // 3. Create new lineup record for the player coming on. Without an explicit
+        // shirt number, reuse the one from the player's latest earlier stint in this match.
+        let incomingShirtNumber: number | null = shirtNumber ?? null;
+        if (shirtNumber === undefined) {
+          const previousStint = await tx.lineup.findFirst({
+            where: {
+              match_id: matchId,
+              player_id: playerOnId,
+              is_deleted: false,
+              shirt_number: { not: null },
+              start_min: { lte: currentTime }
+            },
+            orderBy: { start_min: 'desc' },
+            select: { shirt_number: true }
+          });
+          incomingShirtNumber = previousStint?.shirt_number ?? null;
+        }
+
         const newLineup = await tx.lineup.create({
           data: {
             match_id: matchId,
@@ -918,7 +936,8 @@ export class LineupService {
             end_min: null,
             position: position as any, // Cast to position_code enum
             created_by_user_id: userId,
-            substitution_reason: substitutionReason ?? null
+            substitution_reason: substitutionReason ?? null,
+            shirt_number: incomingShirtNumber
           },
           include: {
             players: {

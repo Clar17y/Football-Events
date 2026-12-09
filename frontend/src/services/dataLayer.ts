@@ -691,6 +691,8 @@ export const lineupsDataLayer = {
         startMinute: number;
         endMinute?: number;
         position: string;
+        /** null records an explicit clear so sync sends it to the server */
+        shirtNumber?: number | null;
     }): Promise<DbLineup> {
         const id = `${data.matchId}-${data.playerId}-${data.startMinute}`;
 
@@ -701,6 +703,7 @@ export const lineupsDataLayer = {
             startMinute: data.startMinute,
             endMinute: data.endMinute,
             position: data.position,
+            shirtNumber: data.shirtNumber,
             ...createCommonFields(),
         } as DbLineup;
 
@@ -713,11 +716,13 @@ export const lineupsDataLayer = {
         startMinute: number;
         endMinute: number;
         position: string;
+        shirtNumber: number | null;
     }>): Promise<void> {
         const updateData: any = updateFields();
         if (data.startMinute !== undefined) updateData.startMinute = data.startMinute;
         if (data.endMinute !== undefined) updateData.endMinute = data.endMinute;
         if (data.position !== undefined) updateData.position = data.position;
+        if (data.shirtNumber !== undefined) updateData.shirtNumber = data.shirtNumber;
 
         await db.lineup.update(id, updateData);
         triggerSync();

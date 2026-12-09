@@ -149,6 +149,7 @@ export interface Lineup {
   startMinute: number;             // mapped from start_min
   endMinute?: number;              // mapped from end_min
   position: string;                // position code reference
+  shirtNumber?: number;            // mapped from shirt_number; shirts can change between matches
   createdAt: IsoDateTimeString;    // mapped from created_at
   updatedAt?: IsoDateTimeString;   // mapped from updated_at
   // Authentication and soft delete fields (camelCase)
@@ -292,12 +293,14 @@ export interface LineupCreateRequest {
   startMinute?: number;
   endMinute?: number;
   position: string;
+  shirtNumber?: number;
 }
 
 export interface LineupUpdateRequest {
   startMinute?: number;
   endMinute?: number;
   position?: string;
+  shirtNumber?: number | null;   // null clears a wrongly recorded number
 }
 
 // Award interfaces

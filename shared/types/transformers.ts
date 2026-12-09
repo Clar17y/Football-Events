@@ -233,6 +233,7 @@ export const transformLineup = (prismaLineup: PrismaLineup): Lineup => ({
   startMinute: prismaLineup.start_min,
   endMinute: prismaLineup.end_min ?? undefined,
   position: prismaLineup.position,
+  shirtNumber: prismaLineup.shirt_number ?? undefined,
   createdAt: toIsoStringRequired(prismaLineup.created_at),
   updatedAt: toIsoString(prismaLineup.updated_at),
   // Authentication and soft delete fields (camelCase)
@@ -434,6 +435,7 @@ export const transformLineupCreateRequest = (
   start_min: request.startMinute ?? 0,
   end_min: request.endMinute ?? null,
   position: request.position,
+  shirt_number: request.shirtNumber ?? null,
   created_by_user_id,
 });
 
@@ -444,6 +446,7 @@ export const transformLineupUpdateRequest = (
   if (request.startMinute !== undefined) update.start_min = request.startMinute;
   if (request.endMinute !== undefined) update.end_min = request.endMinute;
   if (request.position !== undefined) update.position = request.position;
+  if (request.shirtNumber !== undefined) update.shirt_number = request.shirtNumber;
   return update;
 };
 

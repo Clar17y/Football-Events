@@ -371,6 +371,48 @@ describe('Sync Service Unit Tests', () => {
       const lineup = await db.lineup.get('lineup-1');
       expect(lineup?.synced).toBe(true);
     });
+
+    const lineupRecord = (id: string, extra: Record<string, unknown>) => ({
+      id,
+      matchId: 'match-1',
+      playerId: id,
+      startMinute: 0,
+      position: 'GK',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      createdByUserId: 'user-123',
+      isDeleted: false,
+      synced: false,
+      ...extra,
+    });
+
+    it('sends a shirt number the app set, and null when the app cleared it', async () => {
+      await db.matches.add({ id: 'match-1', matchId: 'match-1', synced: true, createdByUserId: 'user-123' } as any);
+      await db.lineup.add(lineupRecord('p-set', { shirtNumber: 1 }) as any);
+      await db.lineup.add(lineupRecord('p-cleared', { shirtNumber: null }) as any);
+
+      await syncService.flushOnce();
+
+      expect(apiClient.put).toHaveBeenCalledWith(
+        '/lineups/by-key/match-1/p-set/0',
+        expect.objectContaining({ shirtNumber: 1 })
+      );
+      expect(apiClient.put).toHaveBeenCalledWith(
+        '/lineups/by-key/match-1/p-cleared/0',
+        expect.objectContaining({ shirtNumber: null })
+      );
+    });
+
+    it('omits the shirt number when the app never set one, so server values are kept', async () => {
+      await db.matches.add({ id: 'match-1', matchId: 'match-1', synced: true, createdByUserId: 'user-123' } as any);
+      await db.lineup.add(lineupRecord('p-unset', {}) as any);
+
+      await syncService.flushOnce();
+
+      const call = (apiClient.put as Mock).mock.calls.find(c => c[0] === '/lineups/by-key/match-1/p-unset/0');
+      expect(call).toBeDefined();
+      expect(call![1]).not.toHaveProperty('shirtNumber');
+    });
   });
 
   describe('syncDefaultLineups', () => {
